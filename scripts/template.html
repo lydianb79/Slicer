@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slicer build manual</title>
+<style>
+:root{--ink:#171b21;--mute:#586272;--line:#cfd5dc;--paper:#f3f5f7;--card:#fff;--hot:#e2430b;--core:#0b63c4;--sky1:#dfe7ee;--sky2:#aebdca;--head:"DIN Alternate","Avenir Next Condensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;--body:"Avenir Next","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--body)}
+h1,h2,h3{font-family:var(--head);line-height:1.08;margin:0;text-wrap:balance}h1{font-size:clamp(3.2rem,9vw,6.5rem);letter-spacing:-.02em}h2{font-size:clamp(1.7rem,3.4vw,2.5rem);margin-bottom:.5rem}h3{font-size:1.2rem}
+p{margin:.4rem 0 .8rem;max-width:68ch}a{color:var(--core)}
+.stage{position:relative;height:100svh;min-height:560px;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab;display:block}canvas:active{cursor:grabbing}
+.title{position:absolute;left:clamp(1rem,4vw,3.5rem);top:clamp(1rem,4vh,2.5rem);pointer-events:none;transition:opacity .4s}.title p{font-size:1.1rem;color:#33404d;max-width:30ch}
+.building .title{opacity:0}
+nav{position:absolute;right:clamp(1rem,4vw,3.5rem);top:1.4rem;display:flex;gap:1.1rem;font-weight:600;z-index:3}nav a{color:var(--ink);text-decoration:none;border-bottom:2px solid transparent}nav a:hover{border-color:var(--hot)}
+.bar{position:absolute;left:50%;transform:translateX(-50%);bottom:1.4rem;display:flex;align-items:center;gap:.9rem;background:var(--card);border-radius:10px;padding:.6rem .9rem;z-index:3;max-width:calc(100vw - 1.5rem);box-shadow:0 6px 24px #1d2b3a2e}
+.bar label{display:flex;align-items:center;gap:.6rem;font-weight:600;white-space:nowrap}input[type=range]{width:min(26vw,240px);accent-color:var(--hot)}
+button{font:600 1rem var(--body);border:0;border-radius:7px;padding:.55rem .95rem;background:#e5e9ee;color:var(--ink);cursor:pointer;white-space:nowrap}button:hover{background:#d8dee5}button.go{background:var(--hot);color:#fff}button.go:hover{background:#c43806}
+:focus-visible{outline:3px solid var(--core);outline-offset:2px}
+.panel{position:absolute;right:clamp(.8rem,3vw,2.5rem);top:4.6rem;width:min(380px,calc(100vw - 1.6rem));background:var(--card);border-radius:12px;padding:1.2rem 1.3rem 1rem;z-index:3;display:none;box-shadow:0 10px 34px #1d2b3a33}.building .panel{display:block}
+.panel .n{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums}.panel h3{font-size:1.55rem;margin:.1rem 0 .5rem}.panel ul{margin:.3rem 0 .8rem;padding-left:1.1rem}.panel li{margin:.3rem 0}.need{background:#edf3fa;border-radius:7px;padding:.5rem .7rem;font-size:.93rem;margin-bottom:.8rem}
+.prog{height:4px;background:#e3e8ed;border-radius:2px;margin:.2rem 0 .8rem;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--hot)}.row{display:flex;gap:.5rem}.row button{flex:1;padding:.5rem .4rem}
+svg.lead{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}svg.lead text{font:600 14px var(--body);fill:var(--ink)}svg.lead line{stroke:#2d3947;stroke-width:1}svg.lead circle{fill:var(--hot)}
+main{max-width:1120px;margin:auto;padding:0 clamp(1rem,4vw,2.5rem)}section{padding:4.2rem 0 1rem}
+.facts{display:grid;grid-template-columns:repeat(4,1fr);column-gap:1.5rem;border-top:2px solid var(--ink);margin-top:1.4rem}.facts div{padding:1rem 1rem 1.1rem 0;border-bottom:1px solid var(--line)}.facts b{display:block;white-space:nowrap;font:700 1.75rem/1.1 var(--head);font-variant-numeric:tabular-nums}.facts span{color:var(--mute)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:1rem 0 1.6rem;font-variant-numeric:tabular-nums}th{text-align:left;font-weight:600;color:var(--mute);border-bottom:2px solid var(--ink);padding:.45rem .9rem .45rem 0}td{border-bottom:1px solid var(--line);padding:.6rem .9rem .6rem 0;vertical-align:top}td.q{white-space:nowrap}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem 3rem}
+.warn{border:2px solid var(--hot);border-radius:10px;padding:1rem 1.2rem;margin:1.4rem 0;background:#fff}.warn h3{color:var(--hot);margin-bottom:.3rem}
+ol.check{padding-left:1.3rem}ol.check li{margin:.45rem 0;padding-left:.3rem;max-width:68ch}.wiring{width:100%;height:auto;min-width:680px}
+footer{padding:3rem 0 4rem;color:var(--mute)}
+@media(max-width:860px){.facts{grid-template-columns:repeat(2,1fr)}.facts b{font-size:1.4rem}}
+@media(max-width:760px){.panel{top:auto;bottom:.8rem;right:.8rem;padding:.9rem 1rem}.panel h3{font-size:1.25rem}.panel ul{font-size:.95rem}.building .bar{display:none}nav{gap:.8rem;font-size:.92rem}.title{top:3.6rem}svg.lead{display:none}.bar label span{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="stage" id="stage"><canvas id="c" aria-label="Rotatable 3D model of the Slicer aircraft"></canvas><svg class="lead" id="lead" aria-hidden="true"></svg>
+<div class="title"><h1>Slicer</h1><p>A 540 mm printed FPV wing built around two carbon tubes and one 5-inch prop.</p></div>
+<nav><a href="#print">Print</a><a href="#parts">Parts</a><a href="#wiring">Wiring</a><a href="#fly">Fly</a></nav>
+<div class="panel" id="panel" aria-live="polite"><div class="n" id="sn"></div><h3 id="st"></h3><div class="prog"><i id="sp"></i></div><ul id="sl"></ul><div class="need" id="sd"></div><div class="row"><button id="prev">Back</button><button id="play" class="go">Pause</button><button id="next">Next</button></div></div>
+<div class="bar"><label for="ex"><span>Assembled</span><input id="ex" type="range" min="0" max="1" step="0.001" value="0"><span>Exploded</span></label><button id="xray" aria-pressed="false">See inside</button><button id="build" class="go">Watch the build</button></div></div>
+<main>
+<section><h2>What you are building</h2><p>Slicer is a tailless pusher wing. The camera looks forward from clean air, the battery sits in the middle, and the motor pushes from the back.</p>
+<div class="facts">__FACTS__</div>
+<div class="two" style="margin-top:2rem"><div><h3>Why it holds together</h3><p>Two one-piece carbon tubes run through left wing, body, power core, body and right wing. The motor is bolted to the power core, so its push goes straight into the carbon. The core cannot leave the body while the tubes are in, and the tubes cannot slide out once the wings are screwed on.</p></div><div><h3>What the numbers are worth</h3><p>Speed, balance and flutter are calculated, not flight tested. Speed uses APC's published propeller data and a drag estimate. Treat it as a target, and work up to full throttle in steps.</p></div></div></section>
+<section id="print"><h2>Print</h2><p>Open the projects in Bambu Studio, check that your printer and plate match, and slice. Printer, walls, infill, speeds, brims and the reinforced zones are already set. No supports are needed.</p>
+<div class="scroll"><table><thead><tr><th>Project</th><th>Plate</th><th>Parts</th><th>Filament</th><th>Time</th><th>Weight</th></tr></thead><tbody>__PLATES__</tbody></table></div>
+<div class="two"><div><h3>Settings baked in</h3><p>Bambu Lab A1, 0.4 mm nozzle, 0.2 mm layers, textured PEI plate. Wings: 3 walls and 4 % gyroid, with 25 to 35 % around the spar root, servo and fin pins. Body: 2 walls. Power core: 6 walls and 45 %.</p><p>Keep the 3 wing walls. With 2 walls the calculated flutter speed drops close to top speed.</p></div>
+<div><h3>Filament</h3><p>The lightweight project uses Bambu's own PLA Aero profile: 220 °C and 0.6 flow. For another LW-PLA, pick its profile in Bambu Studio. Then print one fin on its own and weigh it before you print a wing. It should come out near __FIN__ g with brim. If it is heavier, lower the flow.</p><p>Dry the LW-PLA first. Tall wings need a clean plate and the brim that is set. PLA softens near 55 °C, so do not leave the plane in a hot car.</p></div></div></section>
+<section id="parts"><h2>Parts to buy</h2><p>Models are examples. The size limits are what matters.</p><div class="scroll"><table><thead><tr><th>Qty</th><th>Part</th><th>What to look for</th></tr></thead><tbody>__BOM__</tbody></table></div></section>
+<section id="wiring"><h2>Wiring</h2><p>Keep the high-current path short. Solder the capacitor directly at the ESC power pads.</p><div class="scroll">
+<svg class="wiring" viewBox="0 0 1000 400" role="img" aria-label="Battery to Wing Mini to ESC to motor, with servos, receiver and video unit connected to the Wing Mini"><defs><style>.b{fill:#fff;stroke:#171b21;stroke-width:1.5}.t{font:600 16px "Avenir Next","Segoe UI",sans-serif;fill:#171b21}.s{font:14px "Avenir Next","Segoe UI",sans-serif;fill:#586272}.p{stroke:#e2430b;stroke-width:6;fill:none}.d{stroke:#0b63c4;stroke-width:2.5;fill:none}</style></defs>
+<path class="p" d="M180 130H300M520 130H640M820 130H860"/><path class="d" d="M520 160H640M340 200V290M430 200V290M480 200V240H700V290"/>
+<rect class="b" x="20" y="90" width="160" height="80" rx="8"/><text class="t" x="36" y="124">6S battery</text><text class="s" x="36" y="148">XT60</text>
+<rect class="b" x="300" y="70" width="220" height="130" rx="8"/><text class="t" x="316" y="104">SpeedyBee F405</text><text class="t" x="316" y="126">Wing Mini</text><text class="s" x="316" y="152">flight controller,</text><text class="s" x="316" y="172">power board, sensor</text>
+<rect class="b" x="640" y="90" width="180" height="90" rx="8"/><text class="t" x="656" y="124">80 A ESC</text><text class="s" x="656" y="148">+ 1000 µF, 35 V</text>
+<circle class="b" cx="915" cy="130" r="52"/><text class="t" x="915" y="126" text-anchor="middle">Motor</text><text class="s" x="915" y="147" text-anchor="middle">3 wires</text>
+<rect class="b" x="235" y="290" width="150" height="80" rx="8"/><text class="t" x="251" y="324">2 servos</text><text class="s" x="251" y="348">left and right</text>
+<rect class="b" x="400" y="290" width="150" height="80" rx="8"/><text class="t" x="416" y="324">Receiver</text><text class="s" x="416" y="348">serial port</text>
+<rect class="b" x="610" y="290" width="200" height="80" rx="8"/><text class="t" x="626" y="324">O4 Lite video</text><text class="s" x="626" y="348">serial port, video power</text>
+<path class="p" d="M20 30H60"/><text class="s" x="70" y="35">battery current</text><path class="d" d="M200 30H240"/><text class="s" x="250" y="35">signal and small power</text></svg></div>
+<ul><li>Check the video power voltage of the Wing Mini against the range printed in your O4 Lite manual before you connect it.</li><li>Many 850 mAh packs come with an XT30 plug. Slicer pulls about __AMPS__ A, so change the pack to XT60.</li><li>Keep receiver and GPS away from the carbon tubes. Under the canopy, behind the battery, works.</li></ul></section>
+<section id="fly"><h2>Set up and fly</h2>
+<div class="warn"><h3>The prop can burst</h3><p>The 5x7.5E spins at about __RPM__ rpm at top speed. APC limits thin-electric props of this size to 30,000 rpm and its Speed 400 class to 38,000. A burst prop throws its blades sideways. Go to full throttle only in the air, with nobody level with the prop disc. On the bench, take the prop off. Do your first flights with the 5.25x6.25E. It is calculated at __CALM__ km/h, turns within APC's Speed 400 limit and pulls about __CALMA__ A.</p></div>
+<ol class="check">
+<li><b>Balance.</b> Support the wing __CG__ mm behind its leading edge, measured where the wing meets the body. Slide the battery until it sits level, then mark the battery position. A 650 mAh pack has to sit right at the front, against the nose. If the plane is still tail-heavy, add a few grams in the nose.</li>
+<li><b>Controls.</b> Set the flight controller to a flying-wing mixer. Pull back: both elevons go up. Roll right: the right elevon goes up. Start with 5 mm of travel each way for roll and 4 mm for pitch, measured at the inner end. Use half of that for fast passes.</li>
+<li><b>Trim.</b> Set both elevons 1 mm up for the first flight.</li>
+<li><b>No play.</b> Hold the servo arm and wiggle the elevon. Any click or slop invites flutter, so fix it before you fly.</li>
+<li><b>Motor.</b> The prop sits behind the wing, with the lettering facing the nose. Check the spin direction without the prop: the air has to go backwards.</li>
+<li><b>Launch.</b> Use the launch mode of your flight controller, with a motor delay of at least half a second. Hold the plane by the body ahead of the wing, never near the prop, and throw it level into the wind.</li>
+<li><b>Speed steps.</b> Fly 50, 70 and 85 % throttle in level passes first. Land after each and check hinges, linkages and wing skin. If you hear buzzing, close the throttle and pull up gently.</li>
+<li><b>Full throttle.</b> Keep bursts under 10 seconds and let the motor cool in between. With the 5x7.5E the calculated current is __AMPS__ A, while motors of this size are listed with a peak of about 45 A. It can burn out. The battery allows about __BURST__ seconds of full throttle in total.</li>
+<li><b>Landing.</b> Glide in with the motor stopped and land on grass. Stall is calculated at __STALL__ km/h, so approach at about 60.</li></ol>
+<p>Fly over open ground, keep a spotter beside you when you wear goggles, and check your local rules for registration, height and insurance.</p></section>
+<footer>All sizes in millimetres. The model, prints and numbers on this page are generated from cad/params.py.</footer></main>
+<script>
+const META=__META__,BIN="__BIN__",STEPS=__STEPS__;
+(()=>{const $=i=>document.getElementById(i),cv=$('c'),gl=cv.getContext('webgl2',{antialias:true,alpha:true,premultipliedAlpha:false});
+if(!gl){$('stage').insertAdjacentHTML('beforeend','<p style="position:absolute;left:2rem;bottom:6rem">This browser cannot show the 3D model. The written steps are in README.md.</p>');return}
+const raw=Uint8Array.from(atob(BIN),c=>c.charCodeAt(0)).buffer,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o};
+const P=gl.createProgram();gl.attachShader(P,sh(gl.VERTEX_SHADER,`#version 300 es
+layout(location=0)in vec3 p;layout(location=1)in vec3 n;uniform mat4 V;uniform vec3 lo,ex,off,piv;uniform float mir,rx;out vec3 N,W;
+void main(){vec3 q=lo+p*ex,m=n;float c=cos(rx),s=sin(rx);mat2 r=mat2(c,s,-s,c);q-=piv;q.yz=r*q.yz;m.yz=r*m.yz;q+=piv;q.y*=mir;m.y*=mir;q+=off;W=q;N=m;gl_Position=V*vec4(q,1.);}`));
+gl.attachShader(P,sh(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 N,W;uniform vec3 col,eye;uniform float a,line,glow;out vec4 o;
+void main(){if(line>.5){o=vec4(col*.28,a);return;}vec3 n=normalize(N),v=normalize(eye-W);if(dot(n,v)<0.)n=-n;vec3 l=normalize(vec3(-.45,.35,.85)),l2=normalize(vec3(.6,-.8,.15));
+float d=max(dot(n,l),0.),h=.5+.5*n.z,s=pow(max(dot(n,normalize(l+v)),0.),42.)*.28,f=pow(1.-max(dot(n,v),0.),3.);vec3 c=col*(vec3(.17,.18,.20)*h+vec3(.40,.41,.43)+vec3(.42,.40,.37)*d+vec3(.12,.13,.15)*max(dot(n,l2),0.)+.13*max(-n.z,0.))+s*.6+f*vec3(.05,.06,.08)+glow*vec3(.25,.08,.0);o=vec4(pow(c,vec3(.92)),a);}`));
+gl.linkProgram(P);gl.useProgram(P);const U={};for(const u of['V','lo','ex','off','piv','mir','rx','col','eye','a','line','glow'])U[u]=gl.getUniformLocation(P,u);
+const parts={};for(const m of META){const vao=gl.createVertexArray();gl.bindVertexArray(vao);const b=(t,d)=>{const x=gl.createBuffer();gl.bindBuffer(t,x);gl.bufferData(t,d,gl.STATIC_DRAW);return x};
+b(gl.ARRAY_BUFFER,new Uint16Array(raw,m.p,m.nv*3));gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.UNSIGNED_SHORT,true,0,0);b(gl.ARRAY_BUFFER,new Int8Array(raw,m.n,m.nv*4));gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,4,0);b(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(raw,m.i,m.ni+m.ne));gl.bindVertexArray(null);
+for(const s of m.pair?[1,-1]:[1])parts[m.name+(m.pair?(s>0?'_R':'_L'):'')]={m,vao,s,off:[0,0,0],a:1,vis:1}}
+const sub=(a,b)=>a.map((x,i)=>x-b[i]),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cr=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nm=a=>{const l=Math.hypot(...a);return a.map(x=>x/l)};
+const mul=(a,b)=>{const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s}return o};
+const HOME={yaw:142,pitch:26,dist:820,t:[178,0,10]};let cam={...HOME,t:[...HOME.t]},want={...HOME},user=0,ex=0,exT=0,mode='view',k=0,t=0,playing=true,xr=0,ang=0,last=0,VP,eye;
+const ease=x=>x<0?0:x>1?1:x*x*(3-2*x),kind=n=>n.replace(/_[RL]$/,'');
+function setStep(i,p=true){k=Math.max(0,Math.min(STEPS.length-1,i));t=0;const s=STEPS[k];want={yaw:s.cam[0],pitch:s.cam[1],dist:s.cam[2],t:s.cam[3]};user=0;$('sn').textContent=`Step ${k+1} of ${STEPS.length}`;$('st').textContent=s.title;$('sl').innerHTML=s.text.map(x=>`<li>${x}</li>`).join('');$('sd').innerHTML='<b>You need:</b> '+s.need;$('prev').disabled=k==0;$('next').textContent=k==STEPS.length-1?'Finish':'Next';playing=p;$('play').textContent=p?'Pause':'Play'}
+function enter(i=0){mode='build';ex=exT=0;$('ex').value=0;$('stage').classList.add('building');$('build').textContent='Close the build';setStep(i)}
+function leave(){mode='view';$('stage').classList.remove('building');$('build').textContent='Watch the build';want={...HOME};user=0}
+$('build').onclick=()=>mode=='build'?leave():enter();$('prev').onclick=()=>setStep(k-1);$('next').onclick=()=>k==STEPS.length-1?leave():setStep(k+1);$('play').onclick=()=>{if(!playing&&t>=1)t=0;playing=!playing;$('play').textContent=playing?'Pause':'Play'};
+$('ex').oninput=e=>{if(mode=='build')leave();exT=+e.target.value;want.dist=HOME.dist+exT*430};$('xray').onclick=e=>{xr=xr?0:1;e.target.setAttribute('aria-pressed',!!xr);e.target.textContent=xr?'Show skin':'See inside'};
+let dr=null;cv.onpointerdown=e=>{dr=[e.clientX,e.clientY];cv.setPointerCapture(e.pointerId);user=1};cv.onpointermove=e=>{if(!dr)return;cam.yaw-=(e.clientX-dr[0])*.35;cam.pitch=Math.max(-85,Math.min(85,cam.pitch+(e.clientY-dr[1])*.3));want.yaw=cam.yaw;want.pitch=cam.pitch;dr=[e.clientX,e.clientY]};cv.onpointerup=cv.onpointercancel=()=>dr=null;
+cv.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();want.dist=Math.max(200,Math.min(1900,want.dist*Math.exp(e.deltaY*.004)))},{passive:false});
+addEventListener('keydown',e=>{if(mode!='build'||e.target.tagName=='INPUT')return;if(e.key=='ArrowRight')$('next').click();if(e.key=='ArrowLeft')$('prev').click()});
+function state(){for(const n in parts){const q=parts[n],b=kind(n),m=q.m;let v=0,a=1,o=[0,0,0],g=0;
+ if(mode=='view'){v=1;const e=ease(ex);o=m.ex.map(x=>x*e);if(xr&&['shell','canopy','nose','wing','fin'].includes(b))a=.17}
+ else{const s=STEPS[k],i=STEPS.findIndex(z=>z.add.includes(b));if(i>=0&&i<=k&&!(s.hide||[]).includes(b)&&!(s.only&&!s.only.includes(b))){v=1;const mv=s.move[b];if(mv){const e=1-ease((t*1.25-(mv[3]||0))/(mv[4]||.55));o=[mv[0]*e,mv[1]*e,mv[2]*e];g=e>.001?.35:0;}if((s.ghost||[]).includes(b))a=.2;if(s.right&&n.endsWith('_L'))v=0}}
+ q.off=[o[0],o[1]*q.s,o[2]];q.vis=v;q.a=a;q.g=g}}
+function frame(now){const dt=Math.min(.05,(now-last)/1000||0);last=now;const w=cv.clientWidth,h=cv.clientHeight,dp=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*dp)||cv.height!=Math.round(h*dp)){cv.width=Math.round(w*dp);cv.height=Math.round(h*dp)}
+ if(scrollY>innerHeight*1.1&&!window.FREEZE){requestAnimationFrame(frame);return}
+ const s=window.FREEZE?1:1-Math.exp(-dt*4);ex+=(exT-ex)*(window.FREEZE?1:1-Math.exp(-dt*7));for(const c of['yaw','pitch','dist'])cam[c]+=(want[c]-cam[c])*s;cam.t=cam.t.map((x,i)=>x+(want.t[i]-x)*s);
+ if(mode=='view'&&!user&&!still&&ex<.02&&!window.FREEZE){want.yaw+=dt*5}
+ if(mode=='build'&&playing&&!window.FREEZE){t+=dt/(STEPS[k].dur||5);if(t>=1.35){if(k<STEPS.length-1)setStep(k+1);else{t=1;playing=false;$('play').textContent='Play'}}}$('sp').style.width=Math.min(1,t)*100+'%';
+ if(!still&&mode=='view'&&ex<.02)ang+=dt*26;state();
+ const narrow=w<760,y=cam.yaw*Math.PI/180,p=cam.pitch*Math.PI/180,asp=w/h,D=cam.dist*(asp<1.35?1.35/asp*.86:1);eye=[cam.t[0]+D*Math.cos(p)*Math.cos(y),cam.t[1]+D*Math.cos(p)*Math.sin(y),cam.t[2]+D*Math.sin(p)];
+ const f=nm(sub(cam.t,eye)),r=nm(cr(f,[0,0,1])),u=cr(r,f),V=[r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-dot(r,eye),-dot(u,eye),dot(f,eye),1],F=1/Math.tan(.33),n=20,z=4000,sx=mode=='build'&&!narrow?-.24:0,sy=mode=='build'&&narrow?.34:(mode=='view'?-.04:0);
+ VP=mul([F/asp,0,0,0,0,F,0,0,-sx,-sy,-(z+n)/(z-n),-1,0,0,-2*z*n/(z-n),0],V);
+ gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(16640);gl.enable(gl.DEPTH_TEST);gl.useProgram(P);gl.uniformMatrix4fv(U.V,false,VP);gl.uniform3fv(U.eye,eye);
+ const draw=(q,lines)=>{const m=q.m;gl.bindVertexArray(q.vao);gl.uniform3fv(U.lo,m.lo);gl.uniform3fv(U.ex,m.ext);gl.uniform3fv(U.off,q.off);gl.uniform3fv(U.piv,[0,0,0]);gl.uniform1f(U.mir,q.s);gl.uniform1f(U.rx,m.spin?ang:0);gl.uniform3fv(U.col,m.col);gl.uniform1f(U.a,lines?(q.a<1?.3:.45):q.a);gl.uniform1f(U.glow,q.g||0);gl.uniform1f(U.line,0);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1.5);if(!lines)gl.drawElements(gl.TRIANGLES,m.ni,gl.UNSIGNED_SHORT,0);else{gl.uniform1f(U.line,1);gl.drawElements(gl.LINES,m.ne,gl.UNSIGNED_SHORT,m.ni*2)}};
+ const L=Object.values(parts).filter(q=>q.vis);gl.disable(gl.BLEND);gl.depthMask(true);for(const q of L)if(q.a==1)draw(q);gl.enable(gl.BLEND);gl.blendFuncSeparate(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA,gl.ONE,gl.ONE_MINUS_SRC_ALPHA);for(const q of L)if(q.a==1)draw(q,1);gl.depthMask(false);for(const q of L)if(q.a<1){draw(q);draw(q,1)}gl.depthMask(true);
+ labels(w,h);requestAnimationFrame(frame)}
+function labels(w,h){const g=$('lead');if(mode!='view'||ex<.55||w<900){if(g.childNodes.length)g.replaceChildren();return}
+ const it=[];for(const n in parts){const q=parts[n];if(!q.m.label||n.endsWith('_L'))continue;const c=q.m.c,p=[c[0]+q.off[0],c[1]*q.s+q.off[1],c[2]+q.off[2]],W=VP[3]*p[0]+VP[7]*p[1]+VP[11]*p[2]+VP[15];it.push({s:q.m.label,x:(VP[0]*p[0]+VP[4]*p[1]+VP[8]*p[2]+VP[12])/W*w/2+w/2,y:h/2-(VP[1]*p[0]+VP[5]*p[1]+VP[9]*p[2]+VP[13])/W*h/2})}
+ it.sort((a,b)=>a.x-b.x);const m=Math.ceil(it.length/2);let o='';[[it.slice(0,m),28,'start'],[it.slice(m),w-28,'end']].forEach(([l,x,an],si)=>{l.sort((a,b)=>a.y-b.y);const top=si?90:Math.max(230,h*.3),gap=Math.min(44,(h-110-top)/l.length);l.forEach((q,i)=>{const yy=top+gap*(i+.5),tw=q.s.length*7.6+8,x2=an=='start'?x+tw:x-tw;o+=`<line x1="${x2}" y1="${yy-5}" x2="${q.x}" y2="${q.y}"/><circle cx="${q.x}" cy="${q.y}" r="3.5"/><text x="${x}" y="${yy}" text-anchor="${an}">${q.s}</text>`})});g.style.opacity=ease((ex-.55)/.3);g.innerHTML=o}
+window.SLICER={step:(i,tt)=>{if(mode!='build')enter(i);setStep(i,false);t=tt;window.FREEZE=1},explode:v=>{if(mode=='build')leave();user=1;exT=v;want.dist=HOME.dist+v*430;window.FREEZE=1},home:()=>{leave();exT=0;user=1;window.FREEZE=1},xray:()=>$('xray').click()};
+const hs=location.hash.match(/^#step-(\d+)$/);if(hs)enter(+hs[1]-1);requestAnimationFrame(frame)})();
+</script></body></html>
