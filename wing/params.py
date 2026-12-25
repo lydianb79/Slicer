@@ -23,7 +23,7 @@ FIT = 0.30                                                    # hole diameter al
 
 # ---- elevon -----------------------------------------------------------------
 HINGE    = 0.76             # hinge line, fraction of chord
-EY0, EY1 = 76.0, Y_TIP-0.6  # elevon span, runs out to the fin
+EY0, EY1 = 76.0, Y_TIP-0.9  # elevon span, runs out to the fin
 PIN_D    = 1.0              # steel hinge wire
 TABS     = (84.0, 146.0, 206.0, 254.0)   # hinge tab stations
 END_SLOPE = 0.0             # outer elevon end: 0 = runs out to the fin, 1 = 45 degree cut

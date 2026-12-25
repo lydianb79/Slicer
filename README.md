@@ -8,7 +8,7 @@ Two printed 6S FPV planes for the Bambu Lab A1. Both use the same motor, ESC, Sp
 | Servos (same type) | 2 | 3 |
 | Top speed, APC 5x7.5E | 330 to 350 km/h | 310 to 330 km/h |
 | Top speed, calmer 5.25x6.25E | 310 km/h | 300 km/h |
-| Weight with 850 mAh | 565 g | 607 g |
+| Weight with 850 mAh | 564 g | 607 g |
 | Stall speed | 44 km/h | 47 km/h |
 | Wing flutter speed | 400 to 500 km/h | 690 to 840 km/h |
 | Stability margin | 10 % | 11 % |

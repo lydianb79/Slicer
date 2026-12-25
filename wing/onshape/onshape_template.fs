@@ -284,11 +284,11 @@ function slTab(c is map, y) returns Query // 45 degree underside, prints without
 function slWing(c is map, d is map) returns Query
 {
     var o = slWingSolid(c, d, 0);
-    const y0 = @EY0@ - 0.5;
+    const y0 = @EY0@ - 1.15;
     const y1 = d.tip + 4;
     const a = slHx(y0) - 0.25 * slHr(y0);
     const b = slHx(y1) - 0.25 * slHr(y1);
-    o = slCut(c, o, [slPrismZ(c, [[a, y0], [a + 90, y0], [b + 90, y1], [b, y1]], -20, 20), slHingeCone(c, y0, y1, 0.45)]);
+    o = slCut(c, o, [slPrismZ(c, [[a, y0], [a + 90, y0], [b + 90, y1], [b, y1]], -20, 20), slCommon(c, slHingeCone(c, y0 - 9, y1, 0.45), slBlock(c, -50, 900, y0, 900, -20, 20))]); // inner end square to the body, so the elevon's front corner stays clear
     var adds = [o];
     for (var y in d.tabs)
         adds = append(adds, slCommon(c, slTab(c, y), slWingSolid(c, d, 0)));
@@ -329,7 +329,7 @@ function slCover(c is map, d is map) returns Query
 function slElevon(c is map, d is map) returns Query
 {
     var sks = [];
-    for (var y in [@EY0@, d.tip - 0.6])
+    for (var y in [@EY0@, d.tip - 0.9])
     {
         const id = slNid(c);
         const k = slChord(y);
@@ -348,7 +348,7 @@ function slElevon(c is map, d is map) returns Query
     }
     var o = slLoftSketches(c, sks);
     for (var y in d.tabs)
-        o = slCut(c, o, [slHingeCone(c, y - 1.2, slTabTop(y) + 0.4, 0.4)]);
+        o = slCut(c, o, [slHingeCone(c, y - 1.75, slTabTop(y) + 0.95, 0.4)]);
     const x = slHx(@ARM@);
     return slCut(c, o, [slHingeBore(c, @EY0@ - 2, d.tip, (d.wire + 0.3) / 2), slBlock(c, x + 4.4, x + 15.2, @ARM@ - 1.1, @ARM@ + 1.1, -9, 9)]);
 }

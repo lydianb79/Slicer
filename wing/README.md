@@ -8,7 +8,7 @@ A 540 mm printed FPV wing for 6S, made for the Bambu Lab A1. Two one-piece carbo
 |---|---|
 | Calculated top speed, APC 5x7.5E | 330 to 350 km/h |
 | Calculated with the calmer 5.25x6.25E | 310 km/h |
-| Ready to fly with 850 mAh, 540 g with 650 | 565 g |
+| Ready to fly with 850 mAh, 539 g with 650 | 564 g |
 | Calculated stall speed | 44 km/h |
 | Calculated wing flutter speed | 400 to 500 km/h |
 | Wing span, 7.3 dm² wing area | 540 mm |

@@ -31,11 +31,12 @@ def tab(y):                                                  # 45 degree undersi
 RECESS = (P.SERVO_X0-9.5, P.SERVO_X0+28.1, P.SERVO_Y0-14, P.SERVO_Y0+35)
 COVER_SCREWS = ((P.SERVO_X0-6, P.SERVO_Y0+4.5), (P.SERVO_X0+19, P.SERVO_Y0-9.1), (P.SERVO_X0+13.5, P.SERVO_Y0+31.8))
 Y_END = P.EY1 if P.END_SLOPE else P.Y_TIP+4                   # outer end of the hinge cut
+END_GAP, TAB_GAP = 1.15, .95                                  # space at the ends of the moving surface and beside the hinge tabs; the tabs stop it sideways before the ends touch
 def wing():
-    o = wing_solid(); y0 = P.EY0-.5; y1 = Y_END
+    o = wing_solid(); y0 = P.EY0-END_GAP; y1 = Y_END
     k = lambda y, d: HX(y)-.25*HR(y)+d
     slab = prism([(k(y0, 0), y0), (k(y0, 90), y0), (k(y1, 90), y1+90*P.END_SLOPE), (k(y1, 0), y1)], 'z', -20, 20)
-    groove = hinge_rod(y0, y1, .45)
+    groove = common(hinge_rod(y0-9, y1, .45), box(-50, 900, y0, 900, -20, 20))      # inner end square to the body like the surface, so its front corner stays clear
     if P.END_SLOPE: x0 = HX(y1)-HR(y1)-.45; groove = common(hinge_rod(y0-9, y1+9, .45), prism([(-50, y0), (x0-60, y0), (x0-60, max(y1-60, y0+1)), (x0, y1), (x0+60, y1+60), (x0+60, y0)], 'z', -20, 20))      # closes at 45 degrees from the front wall
     o = cut(o, slab, groove)
     for t in P.TABS: o = join(o, common(tab(t)[0], wing_solid()))
@@ -69,8 +70,8 @@ def elevon():
         nose_ = [(HX(y)+r*np.cos(t), y, HZ(y)+r*np.sin(t)) for t in a]
         L.append([(P.xle(y)+c*xx, y, c*zz) for xx, zz in zip(X, np.r_[u[m], l[m][::-1]])]+nose_)
     o = loft(L)
-    if P.END_SLOPE: q = P.EY1-.5; X = HX(q); o = cut(o, prism([(X-9, q), (X, q), (X+60, q+60*P.END_SLOPE), (X+60, 400), (X-9, 400)], 'z', -20, 20))
-    for t in P.TABS: _, (a, b) = tab(t); o = cut(o, hinge_rod(a-.4, b+.4, .4))
+    if P.END_SLOPE: q = P.EY1-END_GAP; X = HX(q); o = cut(o, prism([(X-9, q), (X, q), (X+60, q+60*P.END_SLOPE), (X+60, 400), (X-9, 400)], 'z', -20, 20))
+    for t in P.TABS: _, (a, b) = tab(t); o = cut(o, hinge_rod(a-TAB_GAP, b+TAB_GAP, .4))
     o = cut(o, hinge_rod(P.EY0-2, P.EY1+1 if P.END_SLOPE else P.Y_TIP, 0, (P.PIN_D+.3)/2)); Y = P.ARM_Y; X = HX(Y)
     return cut(o, box(X+4.4, X+15.2, Y-1.1, Y+1.1, -9, 9))
 def horn():

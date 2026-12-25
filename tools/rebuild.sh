@@ -7,6 +7,7 @@ echo "== parts"; $BL tools/build.py 2>&1 | q
 echo "== checks (in parallel)"; pids=(); small=$($PY -c "import sys; sys.path.insert(0, 'tools'); import projects as M; print(*[k for k in M.G if not k.endswith('_L') and k != 'wing_R'])")
 $BL $PLANE/check_assembly.py > "$T/c_1move.txt" 2>&1 & pids+=($!)
 $BL $PLANE/check_limits.py > "$T/c_2size.txt" 2>&1 & pids+=($!)
+$BL tools/check_hinges.py > "$T/c_1swing.txt" 2>&1 & pids+=($!)
 $PY tools/check_print.py wing_R > "$T/c_3print.txt" 2>&1 & pids+=($!)
 $PY tools/check_print.py $small > "$T/c_4print.txt" 2>&1 & pids+=($!)
 bad=0; for p in "${pids[@]}"; do wait "$p" || bad=1; done; cat "$T"/c_*.txt | q; [ $bad = 0 ] || { echo "A CHECK FAILED"; exit 1; }

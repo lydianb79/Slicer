@@ -122,7 +122,7 @@ def elevator():
     pts = [(XH, HZT-r), (XH+c, HZT-.4), (XH+c, HZT+.4), (XH, HZT+r)]+[(XH+r*np.cos(t), HZT+r*np.sin(t)) for t in a[::-1][1:-1]]
     o = common(prism(pts, 'y', -S, S), prism([(XH-5, -S), (XH+c-9, -S), (XH+c, -S+9), (XH+c, S-9), (XH+c-9, S), (XH-5, S)], 'z', -20, 20))
     for y in P.ELEV_TABS:
-        for q in (y, -y): o = cut(o, rod((XH, q-4.4, HZT), (XH, q+4.4, HZT), r+.45))
+        for q in (y, -y): o = cut(o, rod((XH, q-4.8, HZT), (XH, q+4.8, HZT), r+.5))
     return cut(o, rod((XH, -200, HZT), (XH, 200, HZT), (P.PIN_D+.3)/2, n=24), box(XH+4.4, XH+15.2, EH_Y-1.1, EH_Y+1.1, -9, 19))
 def horn_e():                                                # blade goes through the elevator, the foot is glued to its underside
     XH, Z = P.X_HINGE, HZT; a = np.radians(np.linspace(160, 380, 16)); u = lambda x: Z-P.TAIL_H+(x-XH)*(P.TAIL_H-.4)/P.ELEV_C

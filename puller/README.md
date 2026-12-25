@@ -27,10 +27,10 @@ One project per material, named after the material. All settings are inside. The
 
 | Project | Plate | Parts | Time | Weight |
 |---|---|---|---|---|
-| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 1 | Right wing | 6 h 15 min | 60 g |
-| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 2 | Left wing | 6 h 15 min | 60 g |
+| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 1 | Right wing | 6 h 14 min | 60 g |
+| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 2 | Left wing | 6 h 14 min | 60 g |
 | [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 3 | Tail | 4 h 23 min | 41 g |
-| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 4 | 2 ailerons, elevator | 2 h 07 min | 22 g |
+| [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 4 | 2 ailerons, elevator | 2 h 05 min | 22 g |
 | [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 1 | Body, canopy | 2 h 40 min | 44 g |
 | [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 2 | Chassis, wing joiner, 2 aileron horns, elevator horn, 2 servo covers | 2 h 43 min | 65 g |
 

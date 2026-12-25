@@ -308,7 +308,7 @@ function slElevator(c is map, d is map) returns Query
     var o = slCommon(c, slExtrudeSketch(c, id, vector(0, 1, 0), 2 * s), slPrismZ(c, [[xh - 5, -s], [xh + k - 9, -s], [xh + k, 9 - s], [xh + k, s - 9], [xh + k - 9, s], [xh - 5, s]], -20, 20));
     for (var y in @ETABS@)
         for (var q in [y, -y])
-            o = slCut(c, o, [slRod(c, [xh, q - 4.4, zh], [xh, q + 4.4, zh], r + 0.45)]);
+            o = slCut(c, o, [slRod(c, [xh, q - 4.8, zh], [xh, q + 4.8, zh], r + 0.5)]);
     return slCut(c, slCut(c, o, [slRod(c, [xh, -200, zh], [xh, 200, zh], (d.wire + 0.3) / 2)]), [slBlock(c, xh + 4.4, xh + 15.2, @EHY@ - 1.1, @EHY@ + 1.1, -9, 19)]);
 }
 function slElevatorHorn(c is map, d is map) returns Query // the blade goes through the elevator, the foot is glued to its underside
@@ -381,7 +381,7 @@ function slKeyhole(c is map, y0, y1) returns Query // aileron slot and hinge gro
 function slWing(c is map, d is map) returns Query
 {
     var o = slJoin(c, [slWingSolid(c, d, 0), slWingTip(c, d)]);
-    const y0 = @EY0@ - 0.5;
+    const y0 = @EY0@ - 1.15;
     const y1 = d.out; // the outer end is cut at 45 degrees, so the fixed wing tip prints without support
     o = slCut(c, o, [slKeyhole(c, y0, y1)]);
     var adds = [o];
@@ -433,12 +433,12 @@ function slAileron(c is map, d is map) returns Query
         skSolve(sk);
         sks = append(sks, id);
     }
-    const e = d.out - 0.5;
+    const e = d.out - 1.15;
     const xe = slHx(e);
     const x = slHx(@ARM@);
     var tools = [slPrismZ(c, [[xe - 9, e], [xe, e], [xe + 60, e + 60], [xe + 60, 400], [xe - 9, 400]], -20, 20), slHingeBore(c, @EY0@ - 2, d.out + 1, (d.wire + 0.3) / 2), slBlock(c, x + 4.4, x + 15.2, @ARM@ - 1.1, @ARM@ + 1.1, -9, 9)];
     for (var y in d.tabs)
-        tools = append(tools, slHingeCone(c, y - 1.2, slTabTop(y) + 0.4, 0.4));
+        tools = append(tools, slHingeCone(c, y - 1.75, slTabTop(y) + 0.95, 0.4));
     var o = slLoftSketches(c, sks);
     for (var t in tools)
         o = slCut(c, o, [t]);
