@@ -328,7 +328,7 @@ function slElevatorHorn(c is map, d is map) returns Query // the blade goes thro
 }
 
 // ---------- wing ----------
-@USE slChord slXle slHx slHz slHr slFoilSketch@
+@USE slChord slXle slHx slHz slHr slFoilZ slFoilSketch@
 function slWingSolid(c is map, d is map, dz) returns Query { return slLoftSketches(c, [slFoilSketch(c, @YR@, dz, @YR@), slFoilSketch(c, d.tip - @TIPR@, dz, d.tip - @TIPR@)]); }
 function slWingTip(c is map, d is map) returns Query // thickness and leading edge round off towards the tip
 {
@@ -446,6 +446,21 @@ function slAileron(c is map, d is map) returns Query
 }
 @USE slHorn@
 
+// ---------- bench tool, not part of the plane ----------
+function slGauge(c is map) returns Query // holds the elevator rod at the right length and both bends upright while the glue sets
+{
+    const l = @GL@; // length of the elevator rod
+    const b = function(x0, x1, y0, y1, z0, z1) { return slBlock(c, @GX@ + x0, @GX@ + x1, y0, y1, @GZ@ + z0, @GZ@ + z1); };
+    var parts = [b(-7, l + 7, -5.5, 5.5, -5, -1.5), b(l - 5, l + 7, -5.5, 5.5, -2, 6.5)];
+    for (var x in [24, l - 40])
+        for (var y in [1.65, -3.65])
+            parts = append(parts, b(x, x + 12, y, y + 2, -2, 0.9));
+    var tools = [b(l - 6, l + 0.85, -0.85, 0.85, -1.5, 8), b(9.5, 19.5, -8, 8, -3, 4), b(l - 23.5, l - 13.5, -8, 8, -3, 4)]; // slot for the bend that points up; no floor under the tube ends, so glue cannot catch
+    for (var x in [0, @GK@]) // holes for the bend that points down, their distance is the length of the aileron rods
+        tools = concatenateArrays([tools, [slRod(c, [@GX@ + x, 0, @GZ@ - 6], [@GX@ + x, 0, @GZ@], 0.85), slCone(c, [@GX@ + x, 0, @GZ@ - 2.6], [@GX@ + x, 0, @GZ@ - 1.49], 0.85, 1.7)]]);
+    return slCut(c, slJoin(c, parts), tools);
+}
+
 // ---------- bought parts, simplified ----------
 @USE slTube slServo@
 function slElevatorServo(c is map) returns Query
@@ -500,7 +515,8 @@ export const slicerPuller = defineFeature(function(context is Context, id is Id,
         var list = []; // name, body, colour, exploded offset, mirrored
         if (definition.body)
             list = concatenateArrays([list, [["Body", slShell(c, d), dark, [0, 0, 0], false], ["Canopy", slCanopy(c, d), dark, [0, 0, 95], false], ["Chassis", slKeel(c, d), blue, [0, 0, -75], false], ["Wing joiner", slJoiner(c, d), blue, [0, 0, -110], false],
-                        ["Tail", slTail(c, d), orange, [130, 0, 0], false], ["Elevator", slElevator(c, d), white, [170, 0, 0], false], ["Elevator horn", slElevatorHorn(c, d), blue, [170, 0, -30], false]]]);
+                        ["Tail", slTail(c, d), orange, [130, 0, 0], false], ["Elevator", slElevator(c, d), white, [170, 0, 0], false], ["Elevator horn", slElevatorHorn(c, d), blue, [170, 0, -30], false],
+                        ["Elevator rod gauge (bench tool, does not fly)", slGauge(c), blue, [130, 0, -70], false]]]);
         if (definition.wings)
             list = concatenateArrays([list, [["Wing", slWing(c, d), white, [0, 120, 0], true], ["Servo cover", slCover(c, d), white, [0, 120, -62], true], ["Aileron", slAileron(c, d), orange, [85, 120, 0], true], ["Aileron horn", slHorn(c, d), blue, [85, 120, 42], true]]]);
         if (definition.bought)

@@ -411,6 +411,18 @@ function slXle(y) { return 93.0 + 0.45 * y; }
 function slHx(y) { return slXle(y) + HINGE * slChord(y); }
 function slHz(y) { return HMID * slChord(y); }
 function slHr(y) { return HRAD * slChord(y); }
+function slFoilZ(x, upper is boolean) // height of the upper or lower wing surface at x, unit chord
+{
+    for (var i = 1; i < size(FOIL_LOOP); i += 1)
+    {
+        const a = FOIL_LOOP[i - 1];
+        const b = FOIL_LOOP[i];
+        if ((b[0] < a[0]) == upper && x >= min(a[0], b[0]) && x <= max(a[0], b[0]))
+            return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    }
+    const q = FOIL_LOOP[size(FOIL_LOOP) - 1]; // behind the hinge the lower side is straight
+    return q[1] + (TE_LOW - q[1]) * (x - q[0]) / (1 - q[0]);
+}
 function slFoilSketch(c is map, y, dz, at) returns Id // airfoil of station y, drawn on the plane y = at
 {
     const id = slNid(c);
@@ -557,15 +569,46 @@ function slAileron(c is map, d is map) returns Query
         o = slCut(c, o, [t]);
     return o;
 }
-function slHorn(c is map, d is map) returns Query
+function slHorn(c is map, d is map) returns Query // goes into its slot from above, the foot sits flat on the surface
 {
     const x = slHx(71.3);
     const z = slHz(71.3);
     var p = [];
     for (var i = 0; i < 16; i += 1)
         p = append(p, [x + 3.4 * cos((-20 + 220 * i / 15) * degree), z + 11 + 3.4 * sin((-20 + 220 * i / 15) * degree)]);
-    p = concatenateArrays([p, [[x + 4.6, z + 3.2], [x + 4.6, -1.3], [x + 15, -1.3], [x + 15, z + 3.2]]]);
-    return slCut(c, slPrismY(c, p, 71.3 - 1, 71.3 + 1), [slRod(c, [x, 71.3 - 5, z + 11], [x, 71.3 + 5, z + 11], 0.85)]);
+    const k = slChord(71.3);
+    const u = (x - slXle(71.3)) / k;
+    p = concatenateArrays([p, [[x + 4.6, z + 3.2], [x + 4.6, k * slFoilZ(u + 4.6 / k, false) + 0.1], [x + 15, k * slFoilZ(u + 15 / k, false) + 0.1], [x + 15, z + 3.2]]]);
+    var foot = [];
+    for (var y in [71.3 - 1, 71.3 + 9])
+    {
+        var top = [];
+        var low = [];
+        for (var i = 0; i <= 5; i += 1)
+        {
+            const a = slHx(y) + 4.6 + 12.4 * i / 5;
+            const s = slChord(y) * slFoilZ((a - slXle(y)) / slChord(y), true);
+            top = append(top, [a, s + 1.4]);
+            low = concatenateArrays([[[a, s + 0.05]], low]);
+        }
+        foot = append(foot, slPolySketch(c, slYPlane(y), concatenateArrays([top, low])));
+    }
+    return slCut(c, slJoin(c, [slPrismY(c, p, 71.3 - 1, 71.3 + 1), slLoftSketches(c, foot)]), [slRod(c, [x, 71.3 - 5, z + 11], [x, 71.3 + 5, z + 11], 0.85)]);
+}
+
+// ---------- bench tool, not part of the plane ----------
+function slGauge(c is map) returns Query // holds the elevator rod at the right length and both bends upright while the glue sets
+{
+    const l = 168.66; // length of the elevator rod
+    const b = function(x0, x1, y0, y1, z0, z1) { return slBlock(c, 271.36 + x0, 271.36 + x1, y0, y1, -75 + z0, -75 + z1); };
+    var parts = [b(-7, l + 7, -5.5, 5.5, -5, -1.5), b(l - 5, l + 7, -5.5, 5.5, -2, 6.5)];
+    for (var x in [24, l - 40])
+        for (var y in [1.65, -3.65])
+            parts = append(parts, b(x, x + 12, y, y + 2, -2, 0.9));
+    var tools = [b(l - 6, l + 0.85, -0.85, 0.85, -1.5, 8), b(9.5, 19.5, -8, 8, -3, 4), b(l - 23.5, l - 13.5, -8, 8, -3, 4)]; // slot for the bend that points up; no floor under the tube ends, so glue cannot catch
+    for (var x in [0, 65.4712]) // holes for the bend that points down, their distance is the length of the aileron rods
+        tools = concatenateArrays([tools, [slRod(c, [271.36 + x, 0, -75 - 6], [271.36 + x, 0, -75], 0.85), slCone(c, [271.36 + x, 0, -75 - 2.6], [271.36 + x, 0, -75 - 1.49], 0.85, 1.7)]]);
+    return slCut(c, slJoin(c, parts), tools);
 }
 
 // ---------- bought parts, simplified ----------
@@ -627,7 +670,8 @@ export const slicerPuller = defineFeature(function(context is Context, id is Id,
         var list = []; // name, body, colour, exploded offset, mirrored
         if (definition.body)
             list = concatenateArrays([list, [["Body", slShell(c, d), dark, [0, 0, 0], false], ["Canopy", slCanopy(c, d), dark, [0, 0, 95], false], ["Chassis", slKeel(c, d), blue, [0, 0, -75], false], ["Wing joiner", slJoiner(c, d), blue, [0, 0, -110], false],
-                        ["Tail", slTail(c, d), orange, [130, 0, 0], false], ["Elevator", slElevator(c, d), white, [170, 0, 0], false], ["Elevator horn", slElevatorHorn(c, d), blue, [170, 0, -30], false]]]);
+                        ["Tail", slTail(c, d), orange, [130, 0, 0], false], ["Elevator", slElevator(c, d), white, [170, 0, 0], false], ["Elevator horn", slElevatorHorn(c, d), blue, [170, 0, -30], false],
+                        ["Elevator rod gauge (bench tool, does not fly)", slGauge(c), blue, [130, 0, -70], false]]]);
         if (definition.wings)
             list = concatenateArrays([list, [["Wing", slWing(c, d), white, [0, 120, 0], true], ["Servo cover", slCover(c, d), white, [0, 120, -62], true], ["Aileron", slAileron(c, d), orange, [85, 120, 0], true], ["Aileron horn", slHorn(c, d), blue, [85, 120, 42], true]]]);
         if (definition.bought)

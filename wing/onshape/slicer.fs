@@ -254,6 +254,18 @@ function slXle(y) { return 98.0 + 0.5 * y; }
 function slHx(y) { return slXle(y) + HINGE * slChord(y); }
 function slHz(y) { return HMID * slChord(y); }
 function slHr(y) { return HRAD * slChord(y); }
+function slFoilZ(x, upper is boolean) // height of the upper or lower wing surface at x, unit chord
+{
+    for (var i = 1; i < size(FOIL_LOOP); i += 1)
+    {
+        const a = FOIL_LOOP[i - 1];
+        const b = FOIL_LOOP[i];
+        if ((b[0] < a[0]) == upper && x >= min(a[0], b[0]) && x <= max(a[0], b[0]))
+            return a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]);
+    }
+    const q = FOIL_LOOP[size(FOIL_LOOP) - 1]; // behind the hinge the lower side is straight
+    return q[1] + (TE_LOW - q[1]) * (x - q[0]) / (1 - q[0]);
+}
 function slFoilSketch(c is map, y, dz, at) returns Id // airfoil of station y, drawn on the plane y = at
 {
     const id = slNid(c);
@@ -281,6 +293,34 @@ function slTab(c is map, y) returns Query // 45 degree underside, prints without
     const o = slPrismZ(c, [[x - r - 3, y - 3], [x - r - 0.6, y - 0.6], [x + r, y + 2 * r], [x + r, t], [x - r - 3, t]], -20, 20);
     return slCommon(c, o, slJoin(c, [slHingeCone(c, y - 6, t + 2, -0.02), slPrismZ(c, [[x - r - 3, y - 6], [x, y - 6], [x, t + 2], [x - r - 3, t + 2]], slHz(y) - r * 0.72, slHz(y) + r * 0.72)]));
 }
+function slTongue(c is map, d is map, gap, deep) returns Query // tapered plug on the wing tip, with gap > 0 the pocket for it in the fin
+{
+    const k = slChord(d.tip);
+    var sks = [];
+    for (var h in [-0.6, deep])
+    {
+        const i = 1.5 - gap * 1.22 + 0.7 * h; // distance to the wing surface, the slanted flanks centre the fin
+        const x0 = 0.084211 * k + i - 1.5;
+        const x1 = 0.406316 * k - i + 1.5;
+        var u = [];
+        var l = [];
+        for (var j = 0; j <= 8; j += 1)
+        {
+            const x = x0 + (x1 - x0) * j / 8;
+            u = append(u, slMm2(slXle(d.tip) + x, k * slFoilZ(x / k, true) - i));
+            l = append(l, slMm2(slXle(d.tip) + x, k * slFoilZ(x / k, false) + i));
+        }
+        const id = slNid(c);
+        var sk = newSketchOnPlane(c.ctx, id, { "sketchPlane" : slYPlane(d.tip + h) });
+        skFitSpline(sk, "u", { "points" : u });
+        skFitSpline(sk, "l", { "points" : l });
+        skLineSegment(sk, "a", { "start" : u[0], "end" : l[0] });
+        skLineSegment(sk, "b", { "start" : u[8], "end" : l[8] });
+        skSolve(sk);
+        sks = append(sks, id);
+    }
+    return slLoftSketches(c, sks);
+}
 function slWing(c is map, d is map) returns Query
 {
     var o = slWingSolid(c, d, 0);
@@ -289,7 +329,7 @@ function slWing(c is map, d is map) returns Query
     const a = slHx(y0) - 0.25 * slHr(y0);
     const b = slHx(y1) - 0.25 * slHr(y1);
     o = slCut(c, o, [slPrismZ(c, [[a, y0], [a + 90, y0], [b + 90, y1], [b, y1]], -20, 20), slCommon(c, slHingeCone(c, y0 - 9, y1, 0.45), slBlock(c, -50, 900, y0, 900, -20, 20))]); // inner end square to the body, so the elevon's front corner stays clear
-    var adds = [o];
+    var adds = [o, slTongue(c, d, 0, 2)];
     for (var y in d.tabs)
         adds = append(adds, slCommon(c, slTab(c, y), slWingSolid(c, d, 0)));
     o = slJoin(c, adds);
@@ -312,7 +352,7 @@ function slWing(c is map, d is map) returns Query
     for (var s in [[165.5, 88.0], [190.5, 74.4], [185.0, 115.3]])
         tools = append(tools, slRod(c, [s[0], s[1], -9], [s[0], s[1], 3.5], 0.8));
     for (var f in [0.22, 0.5])
-        tools = append(tools, slRod(c, [slXle(d.tip) + f * slChord(d.tip), d.tip - 14, 1.6], [slXle(d.tip) + f * slChord(d.tip), d.tip + 1, 1.6], 1.6));
+        tools = append(tools, slRod(c, [slXle(d.tip) + f * slChord(d.tip), d.tip - 14, 1.6], [slXle(d.tip) + f * slChord(d.tip), d.tip + 4, 1.6], 1.6));
     for (var h in [[206.0, 2.0, d.main + d.fit, 330.0 / 2 + 1], [229.0, 1.3, d.rear + d.fit, 290.0 / 2 + 1]]) // pointed hole ends
         tools = append(tools, slCone(c, [h[0], h[3], h[1]], [h[0], h[3] + h[2] / 2 - 0.4, h[1]], h[2] / 2, 0.4));
     for (var t in tools)
@@ -352,15 +392,31 @@ function slElevon(c is map, d is map) returns Query
     const x = slHx(102.8);
     return slCut(c, o, [slHingeBore(c, 76.0 - 2, d.tip, (d.wire + 0.3) / 2), slBlock(c, x + 4.4, x + 15.2, 102.8 - 1.1, 102.8 + 1.1, -9, 9)]);
 }
-function slHorn(c is map, d is map) returns Query
+function slHorn(c is map, d is map) returns Query // goes into its slot from above, the foot sits flat on the surface
 {
     const x = slHx(102.8);
     const z = slHz(102.8);
     var p = [];
     for (var i = 0; i < 16; i += 1)
         p = append(p, [x + 3.4 * cos((-20 + 220 * i / 15) * degree), z + 11 + 3.4 * sin((-20 + 220 * i / 15) * degree)]);
-    p = concatenateArrays([p, [[x + 4.6, z + 3.2], [x + 4.6, -1.3], [x + 15, -1.3], [x + 15, z + 3.2]]]);
-    return slCut(c, slPrismY(c, p, 102.8 - 1, 102.8 + 1), [slRod(c, [x, 102.8 - 5, z + 11], [x, 102.8 + 5, z + 11], 0.85)]);
+    const k = slChord(102.8);
+    const u = (x - slXle(102.8)) / k;
+    p = concatenateArrays([p, [[x + 4.6, z + 3.2], [x + 4.6, k * slFoilZ(u + 4.6 / k, false) + 0.1], [x + 15, k * slFoilZ(u + 15 / k, false) + 0.1], [x + 15, z + 3.2]]]);
+    var foot = [];
+    for (var y in [102.8 - 1, 102.8 + 9])
+    {
+        var top = [];
+        var low = [];
+        for (var i = 0; i <= 5; i += 1)
+        {
+            const a = slHx(y) + 4.6 + 12.4 * i / 5;
+            const s = slChord(y) * slFoilZ((a - slXle(y)) / slChord(y), true);
+            top = append(top, [a, s + 1.4]);
+            low = concatenateArrays([[[a, s + 0.05]], low]);
+        }
+        foot = append(foot, slPolySketch(c, slYPlane(y), concatenateArrays([top, low])));
+    }
+    return slCut(c, slJoin(c, [slPrismY(c, p, 102.8 - 1, 102.8 + 1), slLoftSketches(c, foot)]), [slRod(c, [x, 102.8 - 5, z + 11], [x, 102.8 + 5, z + 11], 0.85)]);
 }
 function slFinY(d is map) { return d.tip + 3.1 * max(1, (slChord(d.tip) + 5) / 100.0); } // fin centre plane, moves out when a longer tip chord makes the fin thicker
 function slFinRodX(d is map) { return slXle(d.tip) + 0.44736842 * slChord(d.tip); }
@@ -392,7 +448,7 @@ function slFin(c is map, d is map) returns Query
     const top = -4.4 + 40.0 + 0.2; // hole for the upright carbon rod, pointed end
     o = slCut(c, o, [slRod(c, [slFinRodX(d), ym, -9], [slFinRodX(d), ym, top], 1.55)]);
     o = slCut(c, o, [slCone(c, [slFinRodX(d), ym, top], [slFinRodX(d), ym, top + 1.2], 1.55, 0.4)]);
-    return slCut(c, o, [slHingeBore(c, d.tip - 8, d.tip + 10, 0.7)]);
+    return slCut(c, o, [slHingeBore(c, d.tip - 8, d.tip + 10, 0.7), slTongue(c, d, 0.15, 2.3)]);
 }
 function slTube(c is map, x, z, od, id, l) returns Query { return slCut(c, slRod(c, [x, -l / 2, z], [x, l / 2, z], od / 2), [slRod(c, [x, -l, z], [x, l, z], id / 2)]); }
 function slServo(c is map) returns Query // case, mounting ears, motor
