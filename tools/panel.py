@@ -55,8 +55,14 @@ def wing():
     o = cut(o, box(sx-.25, sx+23.75, sy-4.2, ye, -9, 5.75), prism([(sx+10, ye-5.2), (sx+26, ye-5.2), (sx+26, ye), (sx+19.6, ye+3.7), (sx+16.4, ye+3.7), (sx+10, ye)], 'z', 0, 20), box(sx+P.TUNNEL[0], sx+P.TUNNEL[1], 0, sy+1, -1.3, 3.3))
     x0, x1, ya, yb = RECESS; o = cut(o, cut(box(x0, x1, ya, yb, -12, 3), wing_solid(1.35)))
     for X, Y in COVER_SCREWS: o = cut(o, rod((X, Y, -9), (X, Y, 3.5), .8, n=20))
-    for f in P.WING_PINS: X = P.xle(P.Y_TIP)+f*P.chord(P.Y_TIP); o = cut(o, rod((X, P.Y_TIP-14, 1.6), (X, P.Y_TIP+1, 1.6), 1.6))
+    if P.WING_PINS: o = join(o, tongue())
+    for f in P.WING_PINS: X = P.xle(P.Y_TIP)+f*P.chord(P.Y_TIP); o = cut(o, rod((X, P.Y_TIP-14, 1.6), (X, P.Y_TIP+4, 1.6), 1.6))
     return o
+def tongue(gap=0., deep=2.0):                                # tapered plug on the wing tip, with gap > 0 the pocket for it in the fin. The 55 degree flanks centre the fin and print without support
+    L = []; x, u, l = FOIL; c = P.chord(P.Y_TIP)
+    for h in (-.6, deep):
+        i = 1.5-gap*1.22+.7*h; X = np.linspace(8.0+i-1.5, 38.6-i+1.5, 24); L.append([(P.xle(P.Y_TIP)+a, P.Y_TIP+h, c*np.interp(a/c, x, u)-i) for a in X]+[(P.xle(P.Y_TIP)+a, P.Y_TIP+h, c*np.interp(a/c, x, l)+i) for a in X[::-1]])
+    return loft(L)
 def cover():
     x0, x1, ya, yb = RECESS; g = .2; o = common(cut(wing_solid(), wing_solid(1.2)), box(x0+g, x1-g, ya+g, yb-g, -12, 0))
     for X, Y in COVER_SCREWS: o = cut(o, rod((X, Y, -9), (X, Y, 3), 1.1, n=24), rod((X, Y, -5.2), (X, Y, -3.0), 2.4, 1.0, 24))
@@ -75,9 +81,10 @@ def elevon():
     o = cut(o, hinge_rod(P.EY0-2, P.EY1+1 if P.END_SLOPE else P.Y_TIP, 0, (P.PIN_D+.3)/2)); Y = P.ARM_Y; X = HX(Y)
     return cut(o, box(X+4.4, X+15.2, Y-1.1, Y+1.1, -9, 9))
 def horn():
-    Y = P.ARM_Y; X, Z = HX(Y), HZ(Y); a = np.radians(np.linspace(-20, 200, 16)); zb = -1.3
-    pts = [(X+3.4*np.cos(t), Z+11+3.4*np.sin(t)) for t in a]+[(X+4.6, Z+3.2), (X+4.6, zb), (X+15, zb), (X+15, Z+3.2)]
-    return cut(prism(pts, 'y', Y-1.0, Y+1.0), rod((X, Y-5, Z+11), (X, Y+5, Z+11), .85, n=24))
+    Y = P.ARM_Y; X, Z = HX(Y), HZ(Y); a = np.radians(np.linspace(-20, 200, 16)); skin = lambda x, y, side: P.chord(y)*np.interp((x-P.xle(y))/P.chord(y), FOIL[0], FOIL[side])      # side 1 = upper, 2 = lower surface
+    pts = [(X+3.4*np.cos(t), Z+11+3.4*np.sin(t)) for t in a]+[(X+4.6, Z+3.2), (X+4.6, skin(X+4.6, Y, 2)+.1), (X+15, skin(X+15, Y, 2)+.1), (X+15, Z+3.2)]
+    foot = loft([[(x, y, skin(x, y, 1)+1.4) for x in s]+[(x, y, skin(x, y, 1)+.05) for x in s[::-1]] for y in (Y-1.0, Y+9.0) for s in (np.linspace(HX(y)+4.6, HX(y)+17, 6),)])      # sits flat on top of the surface: sets the depth and keeps the blade upright. The horn goes in from above, its eye is ahead of the slot
+    return cut(join(prism(pts, 'y', Y-1.0, Y+1.0), foot), rod((X, Y-5, Z+11), (X, Y+5, Z+11), .85, n=24))
 def servo_set(o):                                             # servo, pushrod
     sx, sy = P.SERVO_X0, P.SERVO_Y0; px = sx+P.SERVO_SHAFT
     arm = common(prism([(px-3.2, 0), (px+3.2, 0), (px+1.8, 13.6), (px-1.8, 13.6)], 'y', P.ARM_Y-.8, P.ARM_Y+.8), box(px-9, px+9, sy, sy+30, -4, 20))

@@ -34,7 +34,7 @@ for f in z.files:
     if not f.endswith('/v'): continue
     n = f.split('/')[1]
     if n.endswith('_L'): continue
-    b = n[:-2] if n.endswith('_R') else n; col, ex, lab = C[b]; META.append(dict(name=b, pair=n.endswith('_R'), col=col, ex=ex, label=lab, spin=int(b in ('prop', 'nut')), **pack(z[f], z[f[:-1]+'t'])))
+    b = n[:-2] if n.endswith('_R') else n; col, ex, lab = C[b]; META.append(dict(name=b, pair=n.endswith('_R'), col=col, ex=ex, label=lab, spin=int(b in ('prop', 'nut')), tool=int(b in P.TOOLS), **pack(z[f], z[f[:-1]+'t'])))
 miss = {m['name'] for m in META} ^ {b for t in STEPS for b in t['add']}; assert not miss, f'in the model or in the steps, not in both: {miss}'
 (m8, x8), (m6, x6) = U.BATTERY; M, cg = A.balance(m8, x8); M6, cg6 = A.balance(m6, x6); W_ = M/1000*9.81; stall = np.sqrt(2*W_/(1.2*A.S*.85))*3.6; hi, lo = S.top('5x75E'), S.top('5x75E', k=1.15); calm = S.top('525x625E')
 fl, flw = (F.run(t=1.26e-3, tip=P.TIP_MASS, E=e, verbose=False)[0] for e in (1e9, .7e9)); r10 = lambda v: int(v//10*10); root = P.xle(P.Y_ROOT); m_ = lambda f: A.XNP-f*A.MAC-root

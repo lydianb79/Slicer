@@ -129,7 +129,14 @@ def horn_e():                                                # blade goes throug
     pts = [(XH+3.4*np.cos(t), Z-11+3.4*np.sin(t)) for t in a]+[(XH+15, u(XH+15)-1.4), (XH+15, Z+.8), (XH+4.6, Z+1.3), (XH+4.6, u(XH+4.6)-1.6)]
     o = join(prism(pts, 'y', EH_Y-1, EH_Y+1), prism([(XH+4.6, u(XH+4.6)-.05), (XH+4.6, u(XH+4.6)-1.6), (XH+17, u(XH+17)-1.4), (XH+17, u(XH+17)-.05)], 'y', EH_Y-1, EH_Y+9))
     return cut(o, rod((XH, EH_Y-5, Z-11), (XH, EH_Y+5, Z-11), .85, n=24))
-PRINTED = {'shell': shell, 'canopy': canopy, 'keel': keel, 'joiner': joiner, 'tail': tail, 'elevator': elevator, 'horn_E': horn_e, 'wing_R': wing, 'elevon_R': elevon, 'cover_R': cover, 'horn_R': horn}
+def rod_ends(): return np.array((P.ESERVO_X0+P.SERVO_SHAFT, P.ESERVO_Y1+1.1, P.ROD_Z)), np.array((P.X_HINGE, EH_Y+2.0, HZT-11))        # hole centres of the elevator rod
+def gauge():                                                 # not part of the plane: holds the elevator rod at the right length and both bends upright while the glue sets. Local axes: along the rod, across, up
+    a, c = rod_ends(); L = np.linalg.norm(c-a); M = np.array(P.gauge_axes(a, c)); k = HX(P.ARM_Y)-(P.SERVO_X0+P.SERVO_SHAFT)
+    o = join(box(-7, L+7, -5.5, 5.5, -5.0, -1.5), box(L-5, L+7, -5.5, 5.5, -2, 6.5), *[box(s, s+12, q, q+2, -2, .9) for s in (24, L-40) for q in (1.65, -3.65)])
+    o = cut(o, box(L-6, L+.85, -.85, .85, -1.5, 8), *[box(s, s+10, -8, 8, -3.0, 4) for s in (9.5, L-23.5)])                       # slot for the bend that points up; the floor is cut away under both tube ends, so glue cannot catch
+    for s in (0, k): o = cut(o, rod((s, 0, -6), (s, 0, 0), .85, n=24), rod((s, 0, -2.6), (s, 0, -1.49), .85, 1.7, 24))              # holes for the bend that points down; k = length of the aileron rods
+    return o[0]@M+a, o[1]
+PRINTED = {'shell': shell, 'canopy': canopy, 'keel': keel, 'joiner': joiner, 'tail': tail, 'elevator': elevator, 'horn_E': horn_e, 'wing_R': wing, 'elevon_R': elevon, 'cover_R': cover, 'horn_R': horn, 'gauge': gauge}
 
 # ------------------------------------------------------------------ bought parts
 def bought():
@@ -148,7 +155,7 @@ def bought():
     sx, y1, sz = P.ESERVO_X0, P.ESERVO_Y1, P.ESERVO_Z; px = sx+P.SERVO_SHAFT; ya = y1+2.7                                    # elevator servo, shaft to the right, arm down
     arm = common(prism([(px-3.2, sz), (px+3.2, sz), (px+1.8, sz-12.4), (px-1.8, sz-12.4)], 'y', ya-.8, ya+.8), box(px-9, px+9, 0, 30, -40, 20))
     o['servo_E'] = join(box(sx, sx+23.5, y1-16.8, y1, sz-4, sz+4), box(sx-3, sx+26.5, y1-6.25, y1-5.25, sz-4, sz+4), rod((sx+4.6, y1-27.1, sz), (sx+4.6, y1-16, sz), 3.5), rod((px, y1-1, sz), (px, y1+3.2, sz), 1.95), rod((px, ya-1.6, sz), (px, ya+.8, sz), 3.1), arm)
-    a, c = np.array((px, ya-1.6, P.ROD_Z)), np.array((P.X_HINGE, EH_Y+2.0, HZT-11)); d = (c-a)/np.linalg.norm(c-a)
+    a, c = rod_ends(); d = (c-a)/np.linalg.norm(c-a)
     o['rod_E'] = join(rod(a, c, .75, n=16), rod(a+d*14, c-d*18, 1.5, n=20), rod(a-[0, .6, 0], a+[0, 3.2, 0], .75, n=16), rod(c-[0, 4.0, 0], c+[0, .6, 0], .75, n=16))
     y0, y1_ = P.Y_ROOT+.3, P.EY1+4.5; o['wire_R'] = rod((HX(y0), y0, HZ(y0)), (HX(y1_), y1_, HZ(y1_)), P.PIN_D/2, n=16); o['wire_E'] = rod((P.X_HINGE, -P.TAIL_SPAN/2+.6, HZT), (P.X_HINGE, P.TAIL_SPAN/2-.6, HZT), P.PIN_D/2, n=16)
     def screw(p, d, L, head='flat'):

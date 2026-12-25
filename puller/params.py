@@ -62,6 +62,9 @@ FIN_X0, FIN_Z0, FIN_TOP = 321.0, 12.0, 110.0
 # elevator servo stands on the chassis, arm points down, rod runs inside the tail cone
 ESERVO_X0, ESERVO_Y1, ESERVO_Z = 254.0, 6.5, 2.6          # front case end, shaft side of the case, shaft height
 ROD_Z    = ESERVO_Z-10.6
+TOOLS    = ('gauge',)                                       # printed helpers that do not fly
+def gauge_axes(a, c):                                      # rows: along the elevator rod, across, up (towards -y)
+    import numpy as np; d = (c-a)/np.linalg.norm(c-a); return [d, [0, 0, 1], np.cross(d, [0, 0, 1])]
 
 # ---- bought parts: mass g, x, y, z of the centre, size (x,y,z) ------------------------------
 _k = KEEL_Z+KEEL_T

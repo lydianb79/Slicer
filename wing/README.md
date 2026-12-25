@@ -8,7 +8,7 @@ A 540 mm printed FPV wing for 6S, made for the Bambu Lab A1. Two one-piece carbo
 |---|---|
 | Calculated top speed, APC 5x7.5E | 330 to 350 km/h |
 | Calculated with the calmer 5.25x6.25E | 310 km/h |
-| Ready to fly with 850 mAh, 539 g with 650 | 564 g |
+| Ready to fly with 850 mAh, 540 g with 650 | 565 g |
 | Calculated stall speed | 44 km/h |
 | Calculated wing flutter speed | 400 to 500 km/h |
 | Wing span, 7.3 dm² wing area | 540 mm |
@@ -27,11 +27,11 @@ One project per material, named after the material. All settings are inside. The
 
 | Project | Plate | Parts | Time | Weight |
 |---|---|---|---|---|
-| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 1 | Right wing | 7 h 00 min | 66 g |
-| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 2 | Left wing | 7 h 00 min | 66 g |
-| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 3 | 2 elevons, 2 fins | 3 h 58 min | 38 g |
+| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 1 | Right wing | 7 h 02 min | 66 g |
+| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 2 | Left wing | 7 h 02 min | 66 g |
+| [Slicer Wing - PLA Aero (LW-PLA)](print/Slicer%20Wing%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 3 | 2 elevons, 2 fins | 3 h 59 min | 38 g |
 | [Slicer Wing - PLA Basic](print/Slicer%20Wing%20-%20PLA%20Basic.3mf) | 1 | Body, canopy, nose | 3 h 42 min | 61 g |
-| [Slicer Wing - PLA Basic](print/Slicer%20Wing%20-%20PLA%20Basic.3mf) | 2 | Power core, wing joiner, camera clip, 2 horns, 2 servo covers | 1 h 30 min | 30 g |
+| [Slicer Wing - PLA Basic](print/Slicer%20Wing%20-%20PLA%20Basic.3mf) | 2 | Power core, wing joiner, camera clip, 2 horns, 2 servo covers | 1 h 32 min | 31 g |
 
 ## Parts to buy
 
@@ -109,15 +109,16 @@ You need: 2 wings, 2 servos with arms, 2 covers, 6 screws M2x6
 
 You need: 2 fins, 4 carbon pins 3x18, 2 carbon rods 3x40, CA glue
 
-- Glue two pins into the wing tip.
-- Sand the contact faces lightly. Put glue on the whole face, push the fin on and hold it until it sets. It points up and stands square to the wing.
+- Try it without glue first. The tongue on the wing tip slides into the pocket of the fin and centres it. It sits right when the gap is closed all round.
+- Glue the two pins into the wing tip, down to the bottom of their holes.
+- Put glue on the tongue and the whole rim, press the fin on until the gap closes and hold it until it sets.
 - Glue the 40 mm rod into the fin from below. It keeps the fin on even if a print layer cracks.
 
 **7. Hang the elevons**
 
 You need: 2 elevons, 2 horns, 2 spring steel wires 1.0 mm, 227 mm long
 
-- Glue the horn into the elevon slot from below.
+- Glue the horn into the elevon slot from above. Push until its foot sits flat: that sets the height and keeps it upright.
 - Push the elevon forward onto the four hinge tabs.
 - Slide the wire in through the hole in the fin. Bend the last 6 mm over and tape it down.
 - The elevon has to drop under its own weight.
@@ -204,3 +205,4 @@ All sizes are in [params.py](params.py). `tools/rebuild.sh wing` builds the part
 
 [slicer.fs](onshape/slicer.fs) is an editable Onshape version of the whole Slicer Wing: all printed parts plus simplified stand-ins for the bought parts, built by one FeatureScript feature called "Slicer Wing". To use it, create a Feature Studio in an Onshape document, paste the file in, commit it, and add the feature to a Part Studio. You can change the wing tip distance, tube diameters, tube clearance, motor bolt circle and hinge wire diameter, switch part groups on or off, and drag the exploded view from 0 to 1.
 The finished model is in this Onshape workspace: https://cad.onshape.com/documents/bca3ce3d92f1354bc95c5db1/w/27a6f8a13f5229bb6d4c909d/e/73ae1b2403437016e661b84d (opens only for accounts that have access to that document). The balance, speed and flutter figures and the Bambu projects belong to the default sizes only.
+Not in the Onshape version yet: the tongue that centres each fin and the feet on the horns. For printing, use the Bambu projects or the STL files.

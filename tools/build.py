@@ -11,7 +11,7 @@ for S in (A, B):
     for n in [n for n in S if n.endswith('_R')]: S[n[:-1]+'L'] = mirror(S[n])
 os.makedirs(DIR+'/build', exist_ok=True)
 np.savez_compressed(DIR+'/build/assembly.npz', **{f'{g}/{n}/{k}': v for g, S in (('printed', A), ('bought', B)) for n, s in S.items() for k, v in (('v', s[0].astype(np.float32)), ('t', s[1].astype(np.int32)))})
-al = {**A, **B}; names = [n for n in al if not n.endswith('_L')]; bb = {n: (al[n][0].min(0), al[n][0].max(0)) for n in names}; hit = 0
+al = {**A, **B}; names = [n for n in al if not n.endswith('_L') and n not in P.TOOLS]; bb = {n: (al[n][0].min(0), al[n][0].max(0)) for n in names}; hit = 0
 for i, a in enumerate(names):
     for b in names[i+1:]:
         if np.all(bb[a][0] < bb[b][1]-.01) and np.all(bb[b][0] < bb[a][1]-.01):

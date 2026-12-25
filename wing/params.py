@@ -30,6 +30,7 @@ END_SLOPE = 0.0             # outer elevon end: 0 = runs out to the fin, 1 = 45 
 TIP_MASS = 0.0115           # kg on each wing tip: fin, pins, rod, glue (for tools/flutter.py)
 TIP_ROUND = 0.0             # rounded wing tip over this many mm
 WING_PINS = (.22, .50)      # fin pins in the wing tip, fractions of the tip chord
+TOOLS    = ()               # printed helpers that do not fly
 
 # ---- servo: KST X08 V6.0 or X08 Plus (from the KST drawings), lying flat ahead of the main spar, shaft towards the tip ----
 # mounting ears: 29.5 mm overall, 1 mm thick, 5.25 mm below the shaft side of the case. The motor sticks out up to 10.3 mm on the cable side

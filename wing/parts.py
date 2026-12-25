@@ -90,7 +90,7 @@ def fin():
     a = foil_loop(P.Y_TIP); b = a.copy(); b[:, 1] = ym; o = join(loft(L), loft([a, b]))
     for f in (.22, .50): X = P.xle(P.Y_TIP)+f*P.chord(P.Y_TIP); o = cut(o, rod((X, 268, 1.6), (X, 280, 1.6), 1.6))
     zr = P.FIN_ROD_Z0+P.FIN_ROD_L; o = cut(o, rod((P.FIN_ROD_X, ym, -9), (P.FIN_ROD_X, ym, zr+.2), 1.55), rod((P.FIN_ROD_X, ym, zr+.19), (P.FIN_ROD_X, ym, zr+1.4), 1.55, .4))
-    return cut(o, hinge_rod(262, 280, 0, .7))
+    return cut(o, hinge_rod(262, 280, 0, .7), tongue(.15, 2.3))
 PRINTED = {'nose': nose, 'shell': shell, 'canopy': canopy, 'core': core, 'joiner': joiner, 'cam_clip': cam_clip, 'wing_R': wing, 'elevon_R': elevon, 'fin_R': fin, 'cover_R': cover, 'horn_R': horn}
 def bought():
     q = P.PARTS; o = {}; b = lambda n: (lambda x, y, z, s: box(x-s[0]/2, x+s[0]/2, y-s[1]/2, y+s[1]/2, z-s[2]/2, z+s[2]/2))(*q[n][1:])

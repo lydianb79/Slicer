@@ -31,8 +31,8 @@ One project per material, named after the material. All settings are inside. The
 | [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 2 | Left wing | 6 h 14 min | 60 g |
 | [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 3 | Tail | 4 h 23 min | 41 g |
 | [Slicer Puller Plane - PLA Aero (LW-PLA)](print/Slicer%20Puller%20Plane%20-%20PLA%20Aero%20%28LW-PLA%29.3mf) | 4 | 2 ailerons, elevator | 2 h 05 min | 22 g |
-| [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 1 | Body, canopy | 2 h 40 min | 44 g |
-| [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 2 | Chassis, wing joiner, 2 aileron horns, elevator horn, 2 servo covers | 2 h 43 min | 65 g |
+| [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 1 | Body, canopy, elevator rod gauge | 2 h 58 min | 51 g |
+| [Slicer Puller Plane - PLA Basic](print/Slicer%20Puller%20Plane%20-%20PLA%20Basic.3mf) | 2 | Chassis, wing joiner, 2 aileron horns, elevator horn, 2 servo covers | 2 h 44 min | 65 g |
 
 ## Parts to buy
 
@@ -83,16 +83,24 @@ You need: ESC, capacitor, O4 Lite, thin foam tape, solder
 - Tape the ESC to the floor. Press the video unit into the two rails above it until it clicks.
 - Plug the camera cable into the video unit and leave the camera hanging.
 
-**3. Elevator servo and flight controller**
+**3. Glue the elevator rod in its gauge**
 
-You need: servo with arm, 2 screws M2x6, carbon tube 3 mm, 137 mm long, 2 wires 1.5 mm, Wing Mini, receiver
+You need: printed gauge, carbon tube 3 mm, 137 mm long, 2 wires 1.5 mm, about 50 mm long
 
-- Make the elevator rod: glue a wire 15 mm deep into each end of the carbon tube and bend the ends square. It measures 169 mm from hole to hole.
+- Bend one end of each wire square and glue the straight ends 15 mm deep into the tube.
+- Before the glue sets, lay the rod into the gauge: one bend goes down into the round hole, the other stands up in the slot.
+- Pull both ends outwards against the stops and let it set. The floor is cut away under both tube ends, so the glue does not catch.
+- The rod now measures 169 mm from hole to hole. The two round holes in the gauge are 65 mm apart, use them to bend the aileron rods.
+
+**4. Elevator servo and flight controller**
+
+You need: servo with arm, 2 screws M2x6, elevator rod, Wing Mini, receiver
+
 - Centre the servo electrically and fit the arm so it points straight down. Hook the rod in.
 - Lower the servo into its wall and fasten both ears.
 - Stick the Wing Mini to the floor in front of the servo with soft foam tape, arrow towards the motor. Connect everything as in the wiring plan.
 
-**4. Slide the chassis into the body**
+**5. Slide the chassis into the body**
 
 You need: body, loaded chassis
 
@@ -100,7 +108,7 @@ You need: body, loaded chassis
 - It stops by itself when the tapered nose grips it and the motor sticks out at the front.
 - In flight the motor pulls it tighter into this seat.
 
-**5. Lock it with the carbon tubes**
+**6. Lock it with the carbon tubes**
 
 You need: tube 8x6x300, tube 5x3x290, wing joiner with 2 inserts M3
 
@@ -108,14 +116,14 @@ You need: tube 8x6x300, tube 5x3x290, wing joiner with 2 inserts M3
 - Slide both tubes and the joiner through body and chassis. Centre them.
 - The motor is now locked to the carbon.
 
-**6. Set in the camera**
+**7. Set in the camera**
 
 You need: O4 Lite camera
 
 - Lower the camera into the open cockpit and push it forward until the lens sits in the front opening.
 - Fold the spare cable behind it. The canopy holds the camera from behind later.
 
-**7. Fit the servos into the wings**
+**8. Fit the servos into the wings**
 
 You need: 2 wings, 2 servos with arms, 2 covers, 6 screws M2x6
 
@@ -124,16 +132,16 @@ You need: 2 wings, 2 servos with arms, 2 covers, 6 screws M2x6
 - Push the servo in from below. Its two mounting ears slide into the side pockets and hold it. Add a little hot glue so it cannot rattle.
 - Screw the cover on flush with 3 screws.
 
-**8. Hang the ailerons**
+**9. Hang the ailerons**
 
 You need: 2 ailerons, 2 horns, 2 spring steel wires 1.0 mm, 192 mm long
 
-- Glue the horn into the aileron slot from below.
+- Glue the horn into the aileron slot from above. Push until its foot sits flat: that sets the height and keeps it upright.
 - Push the aileron forward onto the four hinge tabs.
 - Slide the wire in from the wing root until it sits flush. The body keeps it from coming out later.
 - The aileron has to drop under its own weight.
 
-**9. Slide the wings on**
+**10. Slide the wings on**
 
 You need: 2 countersunk screws M3x6
 
@@ -141,14 +149,14 @@ You need: 2 countersunk screws M3x6
 - Slide each wing over the tubes until it sits tight against the body.
 - Fasten one screw per wing from below. Hand tight is enough.
 
-**10. Connect the aileron rods**
+**11. Connect the aileron rods**
 
 You need: 2 steel rods 1.5 mm, 65 mm from hole to hole
 
-- Bend the ends so they fit without any play.
+- Bend the ends to the two round holes in the gauge, so they fit without any play.
 - With the servo centred, the aileron lines up with the wing.
 
-**11. Slide the tail on**
+**12. Slide the tail on**
 
 You need: tail, 4 button-head screws M3x6
 
@@ -156,16 +164,16 @@ You need: tail, 4 button-head screws M3x6
 - Push the tail forward until its collar sits in the body and the gap closes.
 - Fasten two screws per side. They go through the tail into the chassis.
 
-**12. Hang the elevator**
+**13. Hang the elevator**
 
 You need: elevator, elevator horn, spring steel wire 1.0 mm, 219 mm long
 
-- Glue the horn into the elevator slot from below.
+- Glue the horn into the elevator slot from below. Push until its foot sits flat.
 - Hook the rod into the horn, then push the elevator forward onto the six hinge tabs.
 - Slide the wire in from the side. Close both holes with a drop of thick CA on the elevator, not on the tabs.
 - With the servo centred, the elevator sits 1 mm above neutral.
 
-**13. Battery and canopy**
+**14. Battery and canopy**
 
 You need: 6S battery, hook-and-loop strip, 1 countersunk screw M3x16
 
@@ -173,7 +181,7 @@ You need: 6S battery, hook-and-loop strip, 1 countersunk screw M3x16
 - Slide the rear edge of the canopy under the front edge of the tail, lower the front and fasten the screw.
 - Balance the plane before you screw it shut.
 
-**14. Prop on last**
+**15. Prop on last**
 
 You need: APC prop, ring for 5 mm shaft, lock nut M5
 
@@ -212,3 +220,4 @@ All sizes are in [params.py](params.py). `tools/rebuild.sh puller` builds the pa
 [slicer_puller.fs](onshape/slicer_puller.fs) is an editable Onshape version of the whole Slicer Puller Plane: all printed parts plus simplified stand-ins for the bought parts, built by one FeatureScript feature called "Slicer Puller Plane". To use it, create a Feature Studio in an Onshape document, paste the file in, commit it, and add the feature to a Part Studio. You can change the wing tip distance (240 to 300 mm; the ailerons and their hinges follow), tube diameters, tube clearance, motor bolt circle and hinge wire diameter, switch part groups on or off, and drag the exploded view from 0 to 1.
 The finished model is in this Onshape workspace: https://cad.onshape.com/documents/bca3ce3d92f1354bc95c5db1/w/ef78ac075b6a58b059a68449/e/73ae1b2403437016e661b84d (opens only for accounts that have access to that document). The balance, speed and flutter figures and the Bambu projects belong to the default sizes only.
 make_onshape.py writes slicer_puller.fs again from puller/params.py and onshape_template.fs. Functions that both planes share come from wing/onshape/onshape_template.fs.
+Not in the Onshape version yet: the feet on the aileron horns and the gauge for the elevator rod. For printing, use the Bambu projects or the STL files.
